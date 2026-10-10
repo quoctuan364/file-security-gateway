@@ -1,0 +1,105 @@
+# ==============================================================================
+# Hardened Docker Compose Deployment: Privacy-First File Security Gateway
+# Security Architecture:
+# - Least Privilege: API runs as unprivileged user 10001:10001
+# - Attack Surface Reduction: ClamAV has NO host port bindings (internal only)
+# - Container Isolation: Dropped Linux capabilities (cap_drop ALL), no-new-privileges
+# - Immutability: Read-only container root filesystems with isolated tmpfs
+# - Fail-Closed Network: ClamAV sits solely on isolated internal backend_net
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # API Service (Gateway Perimeter)
+  # ----------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: file-security-gateway:1.0.0
+    container_name: fsg_api
+    restart: unless-stopped
+    user: "10001:10001"
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64M,noexec,nosuid,nodev
+      - /run:size=16M,noexec,nosuid,nodev
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=false
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - DATABASE_URL=sqlite:////app/data/gateway.db
+      - STORAGE_BASE_DIR=/app/data/storage
+      - QUARANTINE_DIR=/app/data/quarantine
+      - TEMP_UPLOAD_DIR=/app/data/temp
+      - CLAMAV_HOST=clamav
+      - CLAMAV_PORT=3310
+      - CLAMAV_TIMEOUT_SECONDS=15
+      - MAX_FILE_SIZE_BYTES=26214400 # 25 MB
+      - MAX_STORAGE_QUOTA_BYTES=5368709120 # 5 GB
+      - MAX_CONCURRENT_SCANS=4
+    volumes:
+      - gateway_data:/app/data
+    ports:
+      - "8000:8000"
+    networks:
+      - frontend_net
+      - backend_net
+    depends_on:
+      clamav:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ----------------------------------------------------------------------------
+  # ClamAV Antivirus Daemon (Engine Zone - Restricted Internal)
+  # ----------------------------------------------------------------------------
+  clamav:
+    image: clamav/clamav:1.4.1
+    container_name: fsg_clamav
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+    environment:
+      - CLAMAV_NO_FRESHCLAM=false
+    volumes:
+      - clamav_db:/var/lib/clamav
+    # Note: NO host port published! ClamAV is only accessible on backend_net
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  # Public ingress network for API clients
+  frontend_net:
+    driver: bridge
+  # Isolated private backend network (no external outbound route from host)
+  backend_net:
+    driver: bridge
+    internal: true
+
+volumes:
+  gateway_data:
+    driver: local
+  clamav_db:
+    driver: local
