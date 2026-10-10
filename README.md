@@ -1,6 +1,6 @@
 # Privacy-First File Security Gateway
 
-[![CI / DevSecOps Pipeline](https://github.com/example/file-security-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/example/file-security-gateway/actions)
+[![CI / DevSecOps Pipeline](https://github.com/quoctuan364/Product-Security/actions/workflows/ci.yml/badge.svg)](https://github.com/quoctuan364/Product-Security/actions)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python: 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
@@ -95,8 +95,8 @@ The **Privacy-First File Security Gateway** addresses these vulnerabilities thro
 ### 4.1 Running via Docker Compose (Recommended)
 ```bash
 # 1. Clone repository
-git clone https://github.com/example/file-security-gateway.git
-cd file-security-gateway
+git clone https://github.com/quoctuan364/Product-Security.git
+cd Product-Security
 
 # 2. Configure environment
 cp .env.example .env
