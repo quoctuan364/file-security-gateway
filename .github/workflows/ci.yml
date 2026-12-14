@@ -46,7 +46,7 @@ jobs:
 
       - name: Generate Software Bill of Materials (SBOM - CycloneDX)
         run: |
-          cyclonedx-py environment --outfile sbom-cyclonedx.json
+          cyclonedx-py environment --output-format JSON --output-file sbom-cyclonedx.json
 
       - name: Upload Test Coverage & SBOM Artifacts
         uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
