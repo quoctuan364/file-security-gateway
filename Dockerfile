@@ -20,10 +20,10 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
 
 COPY pyproject.toml .
 
-# Install dependencies into wheel cache
-RUN pip install --upgrade pip setuptools wheel && \
-    pip wheel --no-deps --wheel-dir /build/wheels -e . || \
-    pip install --no-cache-dir -r <(python -c "import tomllib; [print(d) for d in tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']]")
+# Install runtime dependencies from pyproject.toml
+RUN python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']))" > /tmp/requirements.txt && \
+    pip install --upgrade pip && \
+    pip install --no-cache-dir -r /tmp/requirements.txt
 
 # ----------------------------- Stage 2: Hardened Runtime ----------------------
 FROM python:3.12-slim-bookworm AS runtime

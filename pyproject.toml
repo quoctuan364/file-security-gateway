@@ -2,7 +2,7 @@
 name = "file-security-gateway"
 version = "1.0.0"
 description = "A privacy-first, secure file scanning gateway demonstrating fail-closed architecture and container isolation"
-authors = [{ name = "Security Engineering Team", email = "secops@example.local" }]
+authors = [{ name = "Quoc Tuan", email = "Tuanisme362004@gmail.com" }]
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -31,6 +31,9 @@ dev = [
 [build-system]
 requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
 
 [tool.ruff]
 target-version = "py312"
